@@ -33,64 +33,6 @@ Jerry is a Windows desktop voice assistant built with Python. Say **“Jerry”*
 
 > **Platform note:** Jerry uses Windows-specific application, audio, and power-management APIs. It is not currently designed for macOS or Linux.
 
-## Getting started
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/Arav-Jakhetia/Jerry.git
-cd Jerry
-```
-
-### 2. Create and activate a virtual environment
-
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-```
-
-If PowerShell blocks activation, use Command Prompt instead:
-
-```bat
-.venv\Scripts\activate.bat
-```
-
-### 3. Install dependencies
-
-```bash
-python -m pip install --upgrade pip
-pip install numpy sounddevice groq google-genai pyttsx3 psutil pycaw comtypes
-```
-
-### 4. Configure API keys
-
-Set both API keys as environment variables before launching Jerry.
-
-PowerShell:
-
-```powershell
-$env:GEMINI_API_KEY = "your_gemini_api_key"
-$env:GROQ_API_KEY = "your_groq_api_key"
-```
-
-Command Prompt:
-
-```bat
-set GEMINI_API_KEY=your_gemini_api_key
-set GROQ_API_KEY=your_groq_api_key
-```
-
-Jerry reads these values from the environment in `jerry/config.py`. Keep API keys private; do not commit them to the repository.
-
-### 5. Run Jerry
-
-From the repository root:
-
-```bash
-python -m jerry.main
-```
-
-The HUD will open and the voice listener will run in the background. Say **“Jerry”** followed by a command. Press **Ctrl+C** in the terminal to stop the voice listener.
 
 ## Example commands
 
@@ -111,22 +53,6 @@ The HUD will open and the voice listener will run in the background. Say **“Je
 
 Requests that do not match a built-in command are sent to Gemini.
 
-## Project structure
-
-```text
-Jerry/
-├── jerry/
-│   ├── __init__.py
-│   ├── assistant.py   # Main assistant orchestration and voice interaction
-│   ├── command.py     # Built-in desktop and system commands
-│   ├── config.py      # API keys, model names, and wake word
-│   ├── gemini.py      # Gemini client and conversational responses
-│   ├── hud.py         # Tkinter desktop HUD
-│   ├── listener.py    # Microphone capture and Whisper transcription
-│   ├── main.py       # Application entry point
-│   └── memory.py      # Local memory storage and retrieval
-└── README.md
-```
 
 ## Configuration
 
