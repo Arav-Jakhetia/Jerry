@@ -1,4 +1,5 @@
 import datetime
+import json
 import os
 import re
 import subprocess
@@ -11,6 +12,9 @@ import webbrowser
 from jerry.memory import JerryMemory
 
 class CommandHandler:
+    def __init__(self, ai=None):
+        self.ai = ai
+
     APP_ALIASES = {
         "notepad": ("notepad.exe", "Notepad"),
         "calculator": ("calc.exe", "Calculator"),
@@ -20,6 +24,14 @@ class CommandHandler:
     def handle(self, command: str):
         original_command = command.strip()
         command = original_command.lower().strip()
+
+        program_match = re.match(
+            r"^(?:(?:i\\s+)?(?:want\\s+to\\s+)?(?:create|write|build|make)\\s+)(?:a\\s+|an\\s+)?(.+)$",
+            original_command,
+            re.IGNORECASE,
+        )
+        if program_match and re.search(r"\\b(program|app|application|script|website|game|tool)\\b", program_match.group(1), re.IGNORECASE):
+            return self.create_program(program_match.group(1).strip())
 
         create_match = re.match(
             r"^(?:jerry\s+)?create\s+(?:a\s+|an\s+)?(.+?)\s+in\s+(.+?)\s*[.!?]*$",
@@ -91,6 +103,47 @@ class CommandHandler:
     def get_date(self):
         now = datetime.datetime.now()
         return f"Today is {now.strftime('%A, %B %d, %Y')}."
+
+    def create_program(self, request):
+        """Generate a program with Gemini, save it, and open it in VS Code."""
+        if self.ai is None:
+            return "Program generation is unavailable right now."
+
+        # An explicit Windows path after 'in' is optional. Otherwise use a
+        # dedicated folder under the user's Documents directory.
+        directory = None
+        match = re.search(r"\\s+in\\s+((?:[a-zA-Z]:[\\\\/]|\\\\\\\\).+)$", request, re.IGNORECASE)
+        if match:
+            directory = match.group(1).strip().strip('"\\'')
+            request = request[:match.start()].strip()
+
+        if not directory:
+            directory = os.path.join(os.path.expanduser("~"), "Documents", "JerryProjects")
+        directory = os.path.abspath(os.path.expandvars(os.path.expanduser(directory)))
+
+        try:
+            os.makedirs(directory, exist_ok=True)
+            result = self.ai.generate_program(request)
+            filename = os.path.basename(result["filename"])
+            if not filename or filename in (".", "..") or filename != result["filename"] or not re.fullmatch(r"[\\w .-]+", filename):
+                return "I generated an invalid file name, so I stopped without saving it."
+            if not os.path.splitext(filename)[1]:
+                return "I couldn't determine the program's file extension. Please specify a language, such as Python or JavaScript."
+            file_path = os.path.join(directory, filename)
+            with open(file_path, "x", encoding="utf-8", newline="") as file:
+                file.write(result["code"])
+        except FileExistsError:
+            return f"{filename} already exists in {directory}; I didn't overwrite it."
+        except (OSError, ValueError, KeyError, json.JSONDecodeError) as error:
+            return f"I couldn't create the program: {error}."
+        except Exception as error:
+            return f"Program generation failed: {error}."
+
+        try:
+            subprocess.Popen(["code", "--reuse-window", file_path])
+        except FileNotFoundError:
+            return f"Created {filename}, but VS Code's 'code' command isn't on PATH. Open this file manually: {file_path}"
+        return f"Created {filename} and opened it in Visual Studio Code. Location: {file_path}"
 
     def create_file(self, file_name, directory):
         """Create a new, empty file in an existing directory without overwriting."""
