@@ -31,7 +31,7 @@ class Jerry:
         if not message:
             return
 
-        enrollment = re.match(r"^(?:please\\s+)?(?:remember|save|register)\\s+my\\s+voice\\s+as\\s+([\\w -]{1,40})[.!?]*$", message.strip(), re.IGNORECASE)
+        enrollment = re.match(r"^(?:please\s+)?(?:remember|save|register)\s+my\s+voice\s+as\s+([\w -]{1,40})[.!?]*$", message.strip(), re.IGNORECASE)
         if enrollment:
             if self.current_voice_embedding is None:
                 response = "I need a live voice sample to create your profile. Say 'Jerry', then 'remember my voice as' followed by your name."
@@ -62,7 +62,7 @@ class Jerry:
                     response = f"Voice recognition isn't available: {error}"
             return self._deliver(response, speak)
 
-        language_match = re.match(r"^(?:please\\s+)?(?:switch|change)\\s+(?:to\\s+)?(english|hindi|spanish|french|german|italian|portuguese|japanese|korean|chinese|arabic)\\s*(?:language)?[.!?]*$", message.strip(), re.IGNORECASE)
+        language_match = re.match(r"^(?:please\s+)?(?:switch|change)\s+(?:to\s+)?(english|hindi|spanish|french|german|italian|portuguese|japanese|korean|chinese|arabic)\s*(?:language)?[.!?]*$", message.strip(), re.IGNORECASE)
         if language_match:
             language = language_match.group(1).lower()
             language_codes = {"english": "en", "hindi": "hi", "spanish": "es", "french": "fr", "german": "de", "italian": "it", "portuguese": "pt", "japanese": "ja", "korean": "ko", "chinese": "zh", "arabic": "ar"}
@@ -79,12 +79,12 @@ class Jerry:
         if response is None:
             relevant_memories = self.memory.search(message)
             if relevant_memories:
-                memory_context = "\\n".join(
+                memory_context = "\n".join(
                     f"{key}: {value}" for key, value in relevant_memories.items()
                 )
                 message = (
-                    "Relevant memories about the user:\\n"
-                    f"{memory_context}\\n\\nUser request:\\n{message}"
+                    "Relevant memories about the user:\n"
+                    f"{memory_context}\n\nUser request:\n{message}"
                 )
             response = self.ai.ask(message)
 
