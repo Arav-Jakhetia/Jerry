@@ -11,7 +11,7 @@ class Jerry:
         self.hud = hud
         self.ai = GeminiAI()
         self.listener = VoiceListener()
-        self.commands = CommandHandler()
+        self.commands = CommandHandler(self.ai)
         self.memory = JerryMemory()
         self.speaker = pyttsx3.init()
         voices = self.speaker.getProperty("voices")
