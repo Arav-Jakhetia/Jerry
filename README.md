@@ -8,6 +8,7 @@ Jerry is a Windows desktop voice assistant built with Python. Say **“Jerry”*
 - **Wake-word activation** — listens for the configured wake word, `jerry`
 - **Speech recognition** — transcribes microphone audio with Groq Whisper, with selectable English, Hindi, Spanish, French, German, Italian, Portuguese, Japanese, Korean, Chinese and Arabic recognition
 - **Language switching** — change Jerry's recognition language by voice or typed command; selects a matching installed Windows text-to-speech voice when available
+- **Voice profiles** — enroll speaker profiles, recognize enrolled users on later voice commands, and answer “Who am I?”; voice embeddings are stored locally
 - **AI conversations** — uses Google Gemini 4 Hydrogen by default
 - **Text-to-speech** — speaks responses using the Windows-installed voices
 - **Animated desktop HUD** — fullscreen Tkinter interface runs alongside the voice listener; press F11 to toggle fullscreen and Esc to leave it
@@ -27,6 +28,7 @@ Jerry is a Windows desktop voice assistant built with Python. Say **“Jerry”*
 - Pillow (screenshot capture and image handling)
 - pytesseract plus the Tesseract OCR application (optional screenshot text extraction)
 - pyttsx3 (text-to-speech)
+- Resemblyzer (local speaker recognition; its pretrained model is downloaded on first use)
 - psutil, pycaw, and comtypes (Windows system information and audio controls)
 
 ## Requirements
@@ -40,7 +42,7 @@ Jerry is a Windows desktop voice assistant built with Python. Say **“Jerry”*
 Install or upgrade the Gemini SDK with:
 
 ```powershell
-python -m pip install --upgrade "google-genai>=3.3.0" Pillow pytesseract
+python -m pip install --upgrade "google-genai>=3.3.0" Pillow pytesseract resemblyzer
 ```
 
 > **OCR note:** To use screenshot text extraction, install the Tesseract OCR application for Windows as well as the Python packages above.
@@ -57,6 +59,8 @@ python -m pip install --upgrade "google-genai>=3.3.0" Pillow pytesseract
 | “Jerry, switch to Hindi.” | Switches speech recognition to Hindi and selects an installed Hindi TTS voice when available |
 | “Jerry, switch to English.” | Switches speech recognition back to English |
 | “Jerry, switch to Spanish.” | Switches speech recognition to Spanish |
+| “Jerry, remember my voice as Alex.” | Enrolls the current speaker under the name Alex |
+| “Jerry, who am I?” | Identifies the speaker if their voice has been enrolled |
 | “Jerry, what time is it?” | Announces the current time |
 | “Jerry, what is the date?” | Announces today's date |
 | “Jerry, open Chrome.” | Launches Chrome |
@@ -96,6 +100,8 @@ You can override the Gemini model without editing code by setting `GEMINI_MODEL`
 
 - API keys are read from environment variables. Never publish keys or add them to commits.
 - Personal memory is stored locally in `jerry/jerry_memory.json`.
+- Speaker voice embeddings are stored locally in `jerry/voice_profiles.json`; raw microphone recordings are not saved by the profile feature.
+- Voice recognition is approximate and may confuse similar voices or struggle with short/noisy samples. Enroll each person separately in a quiet environment.
 - Voice audio is sent to Groq for transcription, and requests handled by the AI assistant are sent to Google Gemini.
 
 ## Troubleshooting
