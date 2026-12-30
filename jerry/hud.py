@@ -108,7 +108,7 @@ class JerryHUD:
         self.canvas.bind("<Leave>", self.on_mouse_leave)
         self.canvas.bind("<Configure>", self.on_resize)
 
-        # Chat is an additional floating section; the original canvas remains unchanged.
+
         self.on_send = None
         self.chat_panel = tk.Frame(self.root, bg="white", bd=1, relief="solid")
         self.chat_panel.place(relx=0.985, rely=0.98, anchor="se", relwidth=0.27, relheight=0.38)
