@@ -197,6 +197,52 @@ class CommandHandler:
 
         return f"Created {file_name} in {directory_path}."
 
+    def create_folder(self, folder_name, directory):
+        """Create a new folder without modifying an existing folder."""
+        folder_name = folder_name.strip().strip('"').strip("'")
+        directory = os.path.abspath(
+            os.path.expandvars(os.path.expanduser(directory.strip().strip('"').strip("'")))
+        )
+        invalid_chars = '<>:"/\\|?*'
+        if not folder_name or folder_name in (".", "..") or any(char in folder_name for char in invalid_chars):
+            return "That folder name isn't valid for Windows."
+        if not os.path.isdir(directory):
+            return f"I couldn't find the parent directory: {directory}."
+        folder_path = os.path.join(directory, folder_name)
+        try:
+            os.mkdir(folder_path)
+        except FileExistsError:
+            return f"A file or folder named {folder_name} already exists there."
+        except OSError as error:
+            return f"I couldn't create that folder: {error}."
+        return f"Created folder {folder_name} in {directory}."
+
+    def open_common_folder(self, folder_name):
+        """Open a standard Windows user folder."""
+        known_folders = {
+            "downloads": "Downloads",
+            "documents": "Documents",
+            "desktop": "Desktop",
+            "pictures": "Pictures",
+            "music": "Music",
+            "videos": "Videos",
+        }
+        path = os.path.join(os.path.expanduser("~"), known_folders[folder_name.lower()])
+        return self.open_path(path)
+
+    def open_path(self, path):
+        """Open an existing file or folder with its Windows default application."""
+        path = os.path.abspath(
+            os.path.expandvars(os.path.expanduser(path.strip().strip('"').strip("'")))
+        )
+        if not os.path.exists(path):
+            return f"I couldn't find: {path}."
+        try:
+            os.startfile(path)
+        except OSError as error:
+            return f"I couldn't open that location: {error}."
+        return f"Opening {path}."
+
     def open_drive(self, drive_letter):
         """Open a requested Windows drive in File Explorer."""
         drive_path = f"{drive_letter.upper()}:\\"
