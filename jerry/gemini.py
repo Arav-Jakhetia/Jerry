@@ -38,8 +38,8 @@ class GeminiAI:
             config=types.GenerateContentConfig(
                 system_instruction=SYSTEM_PROMPT,
                 temperature=0.7,
-                # Hydrogen defaults to HIGH thinking. LOW keeps a desktop
-                # voice assistant responsive while retaining model reasoning.
+
+
                 thinking_config=types.ThinkingConfig(thinking_level="LOW"),
             ),
         )
@@ -77,8 +77,8 @@ commands or explanations outside the source code.
         return data
 
     def ask(self, user_message: str) -> str:
-        # Voice and GUI chat can call Gemini from separate worker threads.
-        # Serialize turns so the shared chat history cannot be interleaved.
+
+
         with self._chat_lock:
             response = self.chat.send_message(user_message)
 
