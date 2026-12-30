@@ -79,6 +79,9 @@ class CommandHandler:
             if re.match(r"^(?:[a-zA-Z]:[\\/]|\\\\)", candidate):
                 return self.open_path(candidate)
 
+        if any(phrase in command for phrase in ("save the screenshot", "save screenshot", "save selected screenshot", "save the snip")):
+            return self.save_clipboard_screenshot()
+
         screenshot_triggers = (
             "screenshot", "screen shot", "capture screen", "capture my screen",
             "take a screen capture",
@@ -91,9 +94,6 @@ class CommandHandler:
             if any(word in command for word in ("area", "region", "part", "selected")):
                 return self.capture_selected_region()
             return self.take_screenshot()
-
-        if any(phrase in command for phrase in ("save the screenshot", "save screenshot", "save selected screenshot", "save the snip")):
-            return self.save_clipboard_screenshot()
 
         if "time" in command:
             return self.get_time()
