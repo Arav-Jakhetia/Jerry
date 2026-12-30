@@ -6,7 +6,8 @@ Jerry is a Windows desktop voice assistant built with Python. Say **“Jerry”*
 
 - **Fullscreen chat UI** — send typed messages from the desktop HUD and see the conversation alongside the animated visualizer
 - **Wake-word activation** — listens for the configured wake word, `jerry`
-- **Speech recognition** — transcribes microphone audio with Groq Whisper
+- **Speech recognition** — transcribes microphone audio with Groq Whisper, with selectable English, Hindi, Spanish, French, German, Italian, Portuguese, Japanese, Korean, Chinese and Arabic recognition
+- **Language switching** — change Jerry's recognition language by voice or typed command; selects a matching installed Windows text-to-speech voice when available
 - **AI conversations** — uses Google Gemini 4 Hydrogen by default
 - **Text-to-speech** — speaks responses using the Windows-installed voices
 - **Animated desktop HUD** — fullscreen Tkinter interface runs alongside the voice listener; press F11 to toggle fullscreen and Esc to leave it
@@ -53,6 +54,9 @@ python -m pip install --upgrade "google-genai>=3.3.0" Pillow pytesseract
 | “Jerry, recommend a movie.” | Suggests five movies or shows with spoiler-free descriptions |
 | “Jerry, recommend a sci-fi series.” | Suggests shows matching the requested genre |
 | “Jerry, what should I watch when I want something funny?” | Recommends titles matching the requested mood |
+| “Jerry, switch to Hindi.” | Switches speech recognition to Hindi and selects an installed Hindi TTS voice when available |
+| “Jerry, switch to English.” | Switches speech recognition back to English |
+| “Jerry, switch to Spanish.” | Switches speech recognition to Spanish |
 | “Jerry, what time is it?” | Announces the current time |
 | “Jerry, what is the date?” | Announces today's date |
 | “Jerry, open Chrome.” | Launches Chrome |
