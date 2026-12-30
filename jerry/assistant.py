@@ -161,7 +161,7 @@ class Jerry:
                         self.current_voice_embedding = self.voice_profiles.embed(command_audio, self.listener.sample_rate)
                         self.active_voice_name = self.voice_profiles.identify(self.current_voice_embedding)
                     except Exception:
-                        # Voice recognition is optional; wake-word and command flow remain usable.
+
                         self.current_voice_embedding = None
 
                 if self.hud:
