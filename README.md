@@ -13,6 +13,7 @@ Jerry is a Windows desktop voice assistant built with Python. Say **“Jerry”*
 - **Desktop automation** — opens supported applications, websites, drives, arbitrary files/folders, and common Windows folders; creates folders and empty files at requested paths; adjusts volume; and can shut down or restart the PC after confirmation
 - **AI program generation** — creates requested programs with Gemini, saves them in `Documents\\JerryProjects` by default (or a specified folder), and opens the source file in Visual Studio Code
 - **System information** — reports CPU, RAM, and battery status
+- **AI movie recommendations** — recommends movies and TV shows based on a requested genre, mood, language, or other preferences
 - **Local memory** — stores and recalls user facts in `jerry/jerry_memory.json`
 
 ## Tech stack
@@ -49,6 +50,9 @@ python -m pip install --upgrade "google-genai>=3.3.0" Pillow pytesseract
 
 | Say | What Jerry does |
 | --- | --- |
+| “Jerry, recommend a movie.” | Suggests five movies or shows with spoiler-free descriptions |
+| “Jerry, recommend a sci-fi series.” | Suggests shows matching the requested genre |
+| “Jerry, what should I watch when I want something funny?” | Recommends titles matching the requested mood |
 | “Jerry, what time is it?” | Announces the current time |
 | “Jerry, what is the date?” | Announces today's date |
 | “Jerry, open Chrome.” | Launches Chrome |
