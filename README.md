@@ -10,7 +10,8 @@ Jerry is a Windows desktop voice assistant built with Python. Say **“Jerry”*
 - **AI conversations** — uses Google Gemini 4 Hydrogen by default
 - **Text-to-speech** — speaks responses using the Windows-installed voices
 - **Animated desktop HUD** — fullscreen Tkinter interface runs alongside the voice listener; press F11 to toggle fullscreen and Esc to leave it
-- **Desktop automation** — opens supported applications and websites, adjusts system volume, and can shut down or restart the PC after confirmation
+- **Desktop automation** — opens supported applications, websites, drives, arbitrary files/folders, and common Windows folders; creates folders and empty files at requested paths; adjusts volume; and can shut down or restart the PC after confirmation
+- **AI program generation** — creates requested programs with Gemini, saves them in `Documents\\JerryProjects` by default (or a specified folder), and opens the source file in Visual Studio Code
 - **System information** — reports CPU, RAM, and battery status
 - **Local memory** — stores and recalls user facts in `jerry/jerry_memory.json`
 
@@ -48,6 +49,12 @@ python -m pip install --upgrade "google-genai>=3.3.0"
 | “Jerry, what is the date?” | Announces today's date |
 | “Jerry, open Chrome.” | Launches Chrome |
 | “Jerry, open Calculator.” | Launches Windows Calculator |
+| “Jerry, open C drive.” | Opens the requested Windows drive |
+| “Jerry, open Downloads.” | Opens a common Windows user folder |
+| “Jerry, open C:\\Projects\\demo.py.” | Opens an existing file or folder |
+| “Jerry, create folder MyProject in D:\\Projects.” | Creates a new folder without overwriting anything |
+| “Jerry, create notes.txt in C:\\Notes.” | Creates a new empty file |
+| “Jerry, create a Python calculator app.” | Generates a program with Gemini and opens it in VS Code |
 | “Jerry, increase volume.” | Raises system volume |
 | “Jerry, mute.” | Toggles system mute |
 | “Jerry, what is my CPU usage?” | Reports CPU usage |
