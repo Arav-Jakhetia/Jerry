@@ -1,4 +1,6 @@
 import datetime
+import os
+import re
 import subprocess
 from ctypes import POINTER, cast
 from urllib.parse import quote
@@ -17,6 +19,14 @@ class CommandHandler:
 
     def handle(self, command: str):
         command = command.lower().strip()
+
+        drive_match = re.search(
+            r"\\b(?:open|show|browse|go to)\\s+(?:the\\s+)?(?:([a-z])\\s*drive|drive\\s+([a-z])|([a-z]):)\\b",
+            command,
+        )
+        if drive_match:
+            drive_letter = next(group for group in drive_match.groups() if group)
+            return self.open_drive(drive_letter)
 
         if "time" in command:
             return self.get_time()
@@ -70,6 +80,16 @@ class CommandHandler:
     def get_date(self):
         now = datetime.datetime.now()
         return f"Today is {now.strftime('%A, %B %d, %Y')}."
+
+    def open_drive(self, drive_letter):
+        """Open a requested Windows drive in File Explorer."""
+        drive_path = f"{drive_letter.upper()}:\\\\"
+
+        if not os.path.exists(drive_path):
+            return f"Drive {drive_letter.upper()}: is not available."
+
+        subprocess.Popen(["explorer", drive_path])
+        return f"Opening {drive_letter.upper()} drive."
 
     def open_app(self, executable, name):
         subprocess.Popen(executable)
