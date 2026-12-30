@@ -22,6 +22,8 @@ Jerry is a Windows desktop voice assistant built with Python. Say **“Jerry”*
 - Google Gen AI SDK (`google-genai >= 3.3.0`)
 - Groq API (Whisper transcription)
 - sounddevice and NumPy (microphone audio capture)
+- Pillow (screenshot capture and image handling)
+- pytesseract plus the Tesseract OCR application (optional screenshot text extraction)
 - pyttsx3 (text-to-speech)
 - psutil, pycaw, and comtypes (Windows system information and audio controls)
 
@@ -36,9 +38,11 @@ Jerry is a Windows desktop voice assistant built with Python. Say **“Jerry”*
 Install or upgrade the Gemini SDK with:
 
 ```powershell
-python -m pip install --upgrade "google-genai>=3.3.0"
+python -m pip install --upgrade "google-genai>=3.3.0" Pillow pytesseract
 ```
 
+> **OCR note:** To use screenshot text extraction, install the Tesseract OCR application for Windows as well as the Python packages above.
+>
 > **Platform note:** Jerry uses Windows-specific application, audio, and power-management APIs. It is not currently designed for macOS or Linux.
 
 ## Example commands
