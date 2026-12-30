@@ -21,7 +21,7 @@ class CommandHandler:
         command = command.lower().strip()
 
         drive_match = re.search(
-            r"\\b(?:open|show|browse|go to)\\s+(?:the\\s+)?(?:([a-z])\\s*drive|drive\\s+([a-z])|([a-z]):)\\b",
+            r"\b(?:open|show|browse|go to)\s+(?:the\s+)?(?:([a-z])\s*drive|drive\s+([a-z])|([a-z]):)\b",
             command,
         )
         if drive_match:
@@ -83,7 +83,7 @@ class CommandHandler:
 
     def open_drive(self, drive_letter):
         """Open a requested Windows drive in File Explorer."""
-        drive_path = f"{drive_letter.upper()}:\\\\"
+        drive_path = f"{drive_letter.upper()}:\\"
 
         if not os.path.exists(drive_path):
             return f"Drive {drive_letter.upper()}: is not available."
