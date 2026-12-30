@@ -4,11 +4,13 @@ Jerry is a Windows desktop voice assistant built with Python. Say **“Jerry”*
 
 ## Features
 
+- **Fullscreen chat UI** — send typed messages from the desktop HUD and see the conversation alongside the animated visualizer
+
 - **Wake-word activation** — listens for the configured wake word, `jerry`
 - **Speech recognition** — transcribes microphone audio with Groq Whisper
 - **AI conversations** — uses Google Gemini for requests that are not handled by built-in commands
 - **Text-to-speech** — speaks responses using the Windows-installed voices
-- **Animated desktop HUD** — Tkinter interface runs alongside the voice listener
+- **Animated desktop HUD** — fullscreen Tkinter interface runs alongside the voice listener; press F11 to toggle fullscreen and Esc to leave it
 - **Desktop automation** — opens supported applications and websites, adjusts system volume, and can shut down or restart the PC after confirmation
 - **System information** — reports CPU, RAM, and battery status
 - **Local memory** — stores and recalls user facts in `jerry/jerry_memory.json`
