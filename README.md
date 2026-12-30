@@ -5,10 +5,9 @@ Jerry is a Windows desktop voice assistant built with Python. Say **“Jerry”*
 ## Features
 
 - **Fullscreen chat UI** — send typed messages from the desktop HUD and see the conversation alongside the animated visualizer
-
 - **Wake-word activation** — listens for the configured wake word, `jerry`
 - **Speech recognition** — transcribes microphone audio with Groq Whisper
-- **AI conversations** — uses Google Gemini for requests that are not handled by built-in commands
+- **AI conversations** — uses Google Gemini 4 Hydrogen by default
 - **Text-to-speech** — speaks responses using the Windows-installed voices
 - **Animated desktop HUD** — fullscreen Tkinter interface runs alongside the voice listener; press F11 to toggle fullscreen and Esc to leave it
 - **Desktop automation** — opens supported applications and websites, adjusts system volume, and can shut down or restart the PC after confirmation
@@ -19,8 +18,8 @@ Jerry is a Windows desktop voice assistant built with Python. Say **“Jerry”*
 
 - Python 3.10+
 - Tkinter
+- Google Gen AI SDK (`google-genai >= 3.3.0`)
 - Groq API (Whisper transcription)
-- Google Gen AI SDK (Gemini)
 - sounddevice and NumPy (microphone audio capture)
 - pyttsx3 (text-to-speech)
 - psutil, pycaw, and comtypes (Windows system information and audio controls)
@@ -33,8 +32,13 @@ Jerry is a Windows desktop voice assistant built with Python. Say **“Jerry”*
 - A [Google AI Studio API key](https://aistudio.google.com/app/apikey)
 - A [Groq API key](https://console.groq.com/keys)
 
-> **Platform note:** Jerry uses Windows-specific application, audio, and power-management APIs. It is not currently designed for macOS or Linux.
+Install or upgrade the Gemini SDK with:
 
+```powershell
+python -m pip install --upgrade "google-genai>=3.3.0"
+```
+
+> **Platform note:** Jerry uses Windows-specific application, audio, and power-management APIs. It is not currently designed for macOS or Linux.
 
 ## Example commands
 
@@ -55,16 +59,15 @@ Jerry is a Windows desktop voice assistant built with Python. Say **“Jerry”*
 
 Requests that do not match a built-in command are sent to Gemini.
 
-
 ## Configuration
 
 The assistant settings are defined in `jerry/config.py`:
 
 - `WAKE_WORD` — activation word (default: `jerry`)
-- `GEMINI_MODEL` — Gemini model (default: `gemini-2.5-flash`)
+- `GEMINI_MODEL` — Gemini model (default: `gemini-4-hydrogen`)
 - `WHISPER_MODEL` — Groq transcription model (default: `whisper-large-v3-turbo`)
 
-Change these values in the configuration file to customize Jerry's behavior.
+You can override the Gemini model without editing code by setting `GEMINI_MODEL` in your environment. Jerry uses LOW thinking for quicker voice/chat replies. Gemini's default HIGH thinking level is intentionally reduced for a more responsive desktop assistant.
 
 ## Privacy and security
 
@@ -75,6 +78,7 @@ Change these values in the configuration file to customize Jerry's behavior.
 ## Troubleshooting
 
 - **API key missing:** Set both `GEMINI_API_KEY` and `GROQ_API_KEY` in the same terminal session used to launch Jerry.
+- **Gemini model access error:** Confirm that your Google AI Studio project has access to the configured model and that the Gemini API is enabled for the key.
 - **Microphone not detected:** Check Windows microphone permissions, select a working input device, and verify that the microphone is not being used exclusively by another application.
 - **No audio output:** Check the Windows output device and confirm that a voice is installed for Windows text-to-speech.
 - **Application does not open:** Confirm that the application is installed and available through Windows.
