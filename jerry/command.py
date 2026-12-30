@@ -18,7 +18,18 @@ class CommandHandler:
     }
 
     def handle(self, command: str):
-        command = command.lower().strip()
+        original_command = command.strip()
+        command = original_command.lower().strip()
+
+        create_match = re.match(
+            r"^(?:jerry\\s+)?create\\s+(?:a\\s+|an\\s+)?(.+?)\\s+in\\s+(.+?)\\s*[.!?]*$",
+            original_command,
+            re.IGNORECASE,
+        )
+        if create_match:
+            file_name = create_match.group(1).strip().strip("\\\"'")
+            directory = create_match.group(2).strip().strip("\\\"'")
+            return self.create_file(file_name, directory)
 
         drive_match = re.search(
             r"\b(?:open|show|browse|go to)\s+(?:the\s+)?(?:([a-z])\s*drive|drive\s+([a-z])|([a-z]):)\b",
@@ -80,6 +91,30 @@ class CommandHandler:
     def get_date(self):
         now = datetime.datetime.now()
         return f"Today is {now.strftime('%A, %B %d, %Y')}."
+
+    def create_file(self, file_name, directory):
+        """Create a new, empty file in an existing directory without overwriting."""
+        file_name = os.path.expandvars(os.path.expanduser(file_name.strip()))
+        directory = os.path.expandvars(os.path.expanduser(directory.strip()))
+
+        # The command accepts a filename, not a second path.
+        if not file_name or file_name in (".", "..") or "/" in file_name or "\\\\" in file_name:
+            return "Please say a file name, then the directory where I should create it."
+
+        directory_path = os.path.abspath(directory)
+        if not os.path.isdir(directory_path):
+            return f"I couldn't find the directory: {directory}."
+
+        file_path = os.path.join(directory_path, file_name)
+        try:
+            with open(file_path, "x", encoding="utf-8"):
+                pass
+        except FileExistsError:
+            return f"{file_name} already exists in that directory, so I didn't overwrite it."
+        except (OSError, ValueError) as error:
+            return f"I couldn't create {file_name}: {error}."
+
+        return f"Created {file_name} in {directory_path}."
 
     def open_drive(self, drive_letter):
         """Open a requested Windows drive in File Explorer."""
