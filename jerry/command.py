@@ -22,7 +22,7 @@ class CommandHandler:
         command = original_command.lower().strip()
 
         create_match = re.match(
-            r"^(?:jerry\\s+)?create\\s+(?:a\\s+|an\\s+)?(.+?)\\s+in\\s+(.+?)\\s*[.!?]*$",
+            r"^(?:jerry\s+)?create\s+(?:a\s+|an\s+)?(.+?)\s+in\s+(.+?)\s*[.!?]*$",
             original_command,
             re.IGNORECASE,
         )
