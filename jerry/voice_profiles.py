@@ -46,7 +46,7 @@ class VoiceProfiles:
         return (embedding / norm).tolist()
 
     def enroll(self, name, embedding):
-        name = re.sub(r"\\s+", " ", name).strip()
+        name = re.sub(r"\s+", " ", name).strip()
         if not name or len(name) > 40 or any(ord(char) < 32 for char in name):
             raise ValueError("Use a profile name between 1 and 40 characters.")
         profiles = self._load()
