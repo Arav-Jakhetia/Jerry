@@ -55,6 +55,10 @@ python -m pip install --upgrade "google-genai>=3.3.0"
 | “Jerry, create folder MyProject in D:\\Projects.” | Creates a new folder without overwriting anything |
 | “Jerry, create notes.txt in C:\\Notes.” | Creates a new empty file |
 | “Jerry, create a Python calculator app.” | Generates a program with Gemini and opens it in VS Code |
+| “Jerry, take a screenshot.” | Saves a full-screen PNG in Pictures\\Screenshots |
+| “Jerry, screenshot this area.” | Opens Windows Snipping Tool; select an area, then say “Jerry, save screenshot” |
+| “Jerry, open latest screenshot.” | Opens the most recently saved screenshot |
+| “Jerry, read screenshot text.” | Extracts text from the latest saved screenshot with OCR |
 | “Jerry, increase volume.” | Raises system volume |
 | “Jerry, mute.” | Toggles system mute |
 | “Jerry, what is my CPU usage?” | Reports CPU usage |
