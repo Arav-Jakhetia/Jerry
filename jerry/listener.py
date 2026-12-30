@@ -18,6 +18,10 @@ class VoiceListener:
         self.silence_duration = 700
         self.silence_frames = int(self.silence_duration / self.frame_duration)
         self.energy_threshold = 500
+        self.language = "en"
+
+    def set_language(self, language_code):
+        self.language = language_code
 
     def record_until_speech(self):
         audio_frames = []
@@ -85,7 +89,7 @@ class VoiceListener:
         transcription = self.client.audio.transcriptions.create(
             file=("audio.wav", wav_file.read(), "audio/wav"),
             model=WHISPER_MODEL,
-            language="en",
+            language=self.language,
         )
         return transcription.text.strip()
 
