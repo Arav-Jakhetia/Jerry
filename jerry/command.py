@@ -95,7 +95,7 @@ class CommandHandler:
                 return self.capture_selected_region()
             return self.take_screenshot()
 
-        if re.match(r"^(?:please\\s+)?(?:recommend|suggest)\\s+(?:me\\s+)?(?:a\\s+)?(?:movie|movies|film|films|show|shows|series|something\\s+to\\s+watch)\\b", command) or any(phrase in command for phrase in ("movie recommendations", "show recommendations", "what should i watch")):
+        if re.match(r"^(?:please\s+)?(?:recommend|suggest)\s+(?:me\s+)?(?:a\s+)?(?:movie|movies|film|films|show|shows|series|something\s+to\s+watch)\b", command) or any(phrase in command for phrase in ("movie recommendations", "show recommendations", "what should i watch")):
             return self.recommend_movies(command)
 
         if "time" in command:
