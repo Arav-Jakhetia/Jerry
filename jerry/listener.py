@@ -7,6 +7,7 @@ import sounddevice as sd
 from groq import Groq
 from jerry.config import GROQ_API_KEY, WHISPER_MODEL
 
+
 class VoiceListener:
     def __init__(self):
         self.client = Groq(api_key=GROQ_API_KEY)
@@ -19,9 +20,6 @@ class VoiceListener:
         self.energy_threshold = 500
 
     def record_until_speech(self):
-
-        print("Listening...")
-
         audio_frames = []
         ring_buffer = collections.deque(maxlen=10)
         triggered = False
@@ -50,12 +48,8 @@ class VoiceListener:
 
                     if speech_frames > (len(ring_buffer) * 0.6):
                         triggered = True
-
-                        print("Speech detected...")
-
                         for buffered_frame, _ in ring_buffer:
                             audio_frames.append(buffered_frame)
-
                         ring_buffer.clear()
                 else:
                     audio_frames.append(frame)
@@ -66,9 +60,6 @@ class VoiceListener:
                         silence_count += 1
 
                     if silence_count >= self.silence_frames:
-
-                        print("Speech ended.")
-
                         break
         return b"".join(audio_frames)
 
@@ -104,8 +95,4 @@ class VoiceListener:
         if not audio:
             return ""
 
-        text = self.transcribe(audio)
-
-        print(f"You : {text}")
-
-        return text
+        return self.transcribe(audio)
