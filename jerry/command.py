@@ -33,16 +33,6 @@ class CommandHandler:
         if program_match and re.search(r"\b(program|app|application|script|website|game|tool)\b", program_match.group(1), re.IGNORECASE):
             return self.create_program(program_match.group(1).strip())
 
-        create_match = re.match(
-            r"^(?:jerry\s+)?create\s+(?:a\s+|an\s+)?(.+?)\s+in\s+(.+?)\s*[.!?]*$",
-            original_command,
-            re.IGNORECASE,
-        )
-        if create_match:
-            file_name = create_match.group(1).strip().strip("\\\"'")
-            directory = create_match.group(2).strip().strip("\\\"'")
-            return self.create_file(file_name, directory)
-
         folder_match = re.match(
             r"^(?:jerry\s+)?(?:create|make)\s+(?:a\s+)?folder\s+(.+?)\s+in\s+(.+?)\s*[.!?]*$",
             original_command,
@@ -60,6 +50,16 @@ class CommandHandler:
         )
         if common_folder_match:
             return self.open_common_folder(common_folder_match.group(1))
+
+        create_match = re.match(
+            r"^(?:jerry\s+)?create\s+(?:a\s+|an\s+)?(.+?)\s+in\s+(.+?)\s*[.!?]*$",
+            original_command,
+            re.IGNORECASE,
+        )
+        if create_match:
+            file_name = create_match.group(1).strip().strip("\\\"'")
+            directory = create_match.group(2).strip().strip("\\\"'")
+            return self.create_file(file_name, directory)
 
         drive_match = re.search(
             r"\b(?:open|show|browse|go to)\s+(?:the\s+)?(?:([a-z])\s*drive|drive\s+([a-z])|([a-z]):)\b",
