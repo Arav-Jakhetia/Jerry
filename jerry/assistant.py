@@ -4,6 +4,7 @@ from jerry.gemini import GeminiAI
 from jerry.listener import VoiceListener
 from jerry.memory import JerryMemory
 import pyttsx3
+import re
 
 
 class Jerry:
@@ -19,10 +20,28 @@ class Jerry:
             self.speaker.setProperty("voice", voices[0].id)
         self.speaker.setProperty("rate", 165)
         self.speaker.setProperty("volume", 1.0)
+        self.voices = voices or []
+        self.current_language = "en"
 
     def process(self, message, speak=True):
         if not message:
             return
+
+        language_match = re.match(r"^(?:please\s+)?(?:switch|change)\s+(?:to\s+)?(english|hindi|spanish|french|german|italian|portuguese|japanese|korean|chinese|arabic)\s*(?:language)?[.!?]*$", message.strip(), re.IGNORECASE)
+        if language_match:
+            language = language_match.group(1).lower()
+            language_codes = {"english": "en", "hindi": "hi", "spanish": "es", "french": "fr", "german": "de", "italian": "it", "portuguese": "pt", "japanese": "ja", "korean": "ko", "chinese": "zh", "arabic": "ar"}
+            self.current_language = language_codes[language]
+            self.listener.set_language(self.current_language)
+            self._select_speech_voice(self.current_language)
+            response = f"Language changed to {language.title()}. You can speak to me in that language now."
+            if self.hud:
+                self.hud.add_message("Jerry", response)
+                self.hud.set_status("●  READY  —  Say “Jerry” or type below")
+            if speak:
+                self.speaker.say(response)
+                self.speaker.runAndWait()
+            return response
 
         if self.hud:
             self.hud.set_status("●  THINKING", "#65d8ff")
@@ -48,6 +67,19 @@ class Jerry:
             self.speaker.say(response)
             self.speaker.runAndWait()
         return response
+
+    def _select_speech_voice(self, language_code):
+        """Select a matching installed Windows TTS voice when available."""
+        for voice in self.voices:
+            languages = getattr(voice, "languages", []) or []
+            for item in languages:
+                if isinstance(item, bytes):
+                    item = item.decode("utf-8", errors="ignore")
+                normalized = str(item).lower().replace("_", "-")
+                if normalized.startswith(language_code):
+                    self.speaker.setProperty("voice", voice.id)
+                    return True
+        return False
 
     def extract_command(self, text):
         if not text:
