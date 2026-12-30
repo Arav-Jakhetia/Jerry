@@ -79,6 +79,22 @@ class CommandHandler:
             if re.match(r"^(?:[a-zA-Z]:[\\/]|\\\\)", candidate):
                 return self.open_path(candidate)
 
+        screenshot_triggers = (
+            "screenshot", "screen shot", "capture screen", "capture my screen",
+            "take a screen capture",
+        )
+        if any(trigger in command for trigger in screenshot_triggers):
+            if any(word in command for word in ("read", "text", "ocr", "extract")):
+                return self.read_screenshot_text()
+            if any(word in command for word in ("latest", "last", "recent")) and any(word in command for word in ("open", "show", "view")):
+                return self.open_latest_screenshot()
+            if any(word in command for word in ("area", "region", "part", "selected")):
+                return self.capture_selected_region()
+            return self.take_screenshot()
+
+        if any(phrase in command for phrase in ("save the screenshot", "save screenshot", "save selected screenshot", "save the snip")):
+            return self.save_clipboard_screenshot()
+
         if "time" in command:
             return self.get_time()
 
@@ -123,6 +139,89 @@ class CommandHandler:
 
         if (command.startswith("remember ") or command.startswith("what do you remember about ")or command.startswith("forget ")):
             return self.memory_command(command)
+
+    def screenshot_directory(self):
+        return os.path.join(os.path.expanduser("~"), "Pictures", "Screenshots")
+
+    def take_screenshot(self):
+        """Capture the full desktop and save it with a timestamp."""
+        try:
+            from PIL import ImageGrab
+            directory = self.screenshot_directory()
+            os.makedirs(directory, exist_ok=True)
+            filename = datetime.datetime.now().strftime("Jerry_%Y%m%d_%H%M%S.png")
+            path = os.path.join(directory, filename)
+            ImageGrab.grab(all_screens=True).save(path, "PNG")
+            return f"Screenshot saved: {path}"
+        except ImportError:
+            return "Screenshot support needs Pillow. Install it with: python -m pip install Pillow."
+        except Exception as error:
+            return f"I couldn't take the screenshot: {error}."
+
+    def capture_selected_region(self):
+        """Open Windows Snipping Tool to select a screen region."""
+        try:
+            subprocess.Popen(["SnippingTool.exe", "/clip"])
+            return "Snipping Tool is open. Select an area, then say 'Jerry, save screenshot' to save it."
+        except FileNotFoundError:
+            return "Windows Snipping Tool wasn't found on this PC."
+        except Exception as error:
+            return f"I couldn't start the screen snip: {error}."
+
+    def save_clipboard_screenshot(self):
+        """Save an image currently copied to the Windows clipboard."""
+        try:
+            from PIL import ImageGrab
+            image = ImageGrab.grabclipboard()
+            if image is None or not hasattr(image, "save"):
+                return "I couldn't find an image in the clipboard. Select an area with Snipping Tool first."
+            directory = self.screenshot_directory()
+            os.makedirs(directory, exist_ok=True)
+            filename = datetime.datetime.now().strftime("Jerry_Region_%Y%m%d_%H%M%S.png")
+            path = os.path.join(directory, filename)
+            image.save(path, "PNG")
+            return f"Selected screenshot saved: {path}"
+        except ImportError:
+            return "Screenshot support needs Pillow. Install it with: python -m pip install Pillow."
+        except Exception as error:
+            return f"I couldn't save the selected screenshot: {error}."
+
+    def open_latest_screenshot(self):
+        directory = self.screenshot_directory()
+        if not os.path.isdir(directory):
+            return "You don't have any saved Jerry screenshots yet."
+        files = [
+            os.path.join(directory, name) for name in os.listdir(directory)
+            if name.lower().endswith((".png", ".jpg", ".jpeg", ".bmp"))
+        ]
+        if not files:
+            return "You don't have any saved Jerry screenshots yet."
+        return self.open_path(max(files, key=os.path.getmtime))
+
+    def read_screenshot_text(self):
+        """Run OCR on the newest saved Jerry screenshot."""
+        directory = self.screenshot_directory()
+        if not os.path.isdir(directory):
+            return "You don't have any saved Jerry screenshots to read."
+        files = [
+            os.path.join(directory, name) for name in os.listdir(directory)
+            if name.lower().endswith((".png", ".jpg", ".jpeg", ".bmp"))
+        ]
+        if not files:
+            return "You don't have any saved Jerry screenshots to read."
+        latest = max(files, key=os.path.getmtime)
+        try:
+            from PIL import Image
+            import pytesseract
+            with Image.open(latest) as image:
+                extracted = pytesseract.image_to_string(image).strip()
+            if not extracted:
+                return f"I couldn't detect readable text in {os.path.basename(latest)}."
+            return f"Text from {os.path.basename(latest)}: {extracted[:4000]}"
+        except ImportError:
+            return "OCR needs Pillow and pytesseract. Install them with: python -m pip install Pillow pytesseract."
+        except Exception as error:
+            return f"OCR couldn't read the screenshot. Install Tesseract OCR if needed: {error}."
 
     def get_time(self):
         now = datetime.datetime.now()
