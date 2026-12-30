@@ -95,6 +95,9 @@ class CommandHandler:
                 return self.capture_selected_region()
             return self.take_screenshot()
 
+        if re.match(r"^(?:please\\s+)?(?:recommend|suggest)\\s+(?:me\\s+)?(?:a\\s+)?(?:movie|movies|film|films|show|shows|series|something\\s+to\\s+watch)\\b", command) or any(phrase in command for phrase in ("movie recommendations", "show recommendations", "what should i watch")):
+            return self.recommend_movies(command)
+
         if "time" in command:
             return self.get_time()
 
@@ -222,6 +225,33 @@ class CommandHandler:
             return "OCR needs Pillow and pytesseract. Install them with: python -m pip install Pillow pytesseract."
         except Exception as error:
             return f"OCR couldn't read the screenshot. Install Tesseract OCR if needed: {error}."
+
+    def recommend_movies(self, request):
+        """Generate personalized movie and TV recommendations with Gemini."""
+        if self.ai is None:
+            return "Movie recommendations are unavailable because the AI service isn't connected."
+
+        prompt = f"""
+Act as a thoughtful movie and TV recommendation assistant.
+The user's request is: {request}
+
+Recommend 5 suitable movies or TV shows. For each, include:
+- Title and release year
+- Movie or TV show, plus genre
+- A spoiler-free one-sentence description
+- A short reason it may be worth watching
+
+Vary the choices where appropriate. If the user specified a genre, mood,
+language, actor, decade, or similar preference, follow it closely. If no
+preferences were given, provide a balanced mix of widely appreciated choices.
+Keep the answer concise and easy to understand when read aloud. Do not invent
+streaming availability or claim a title is on a particular service.
+End by inviting the user to specify a mood or genre for more tailored picks.
+"""
+        try:
+            return self.ai.ask(prompt)
+        except Exception as error:
+            return f"I couldn't get movie recommendations right now: {error}."
 
     def get_time(self):
         now = datetime.datetime.now()
