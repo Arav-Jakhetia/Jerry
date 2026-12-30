@@ -266,8 +266,8 @@ End by inviting the user to specify a mood or genre for more tailored picks.
         if self.ai is None:
             return "Program generation is unavailable right now."
 
-        # An explicit Windows path after 'in' is optional. Otherwise use a
-        # dedicated folder under the user's Documents directory.
+
+
         directory = None
         match = re.search(r"\s+in\s+((?:[a-zA-Z]:[\\/]|\\\\).+)$", request, re.IGNORECASE)
         if match:
