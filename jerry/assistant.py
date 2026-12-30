@@ -41,7 +41,6 @@ class Jerry:
             response = self.ai.ask(message)
 
         response = str(response or "I couldn't generate a response.")
-        print(f"Jerry: {response}")
         if self.hud:
             self.hud.add_message("Jerry", response)
             self.hud.set_status("●  READY  —  Say “Jerry” or type below")
@@ -62,10 +61,14 @@ class Jerry:
         return text[start + len(wake_word):].strip(" ,.!?;:-")
 
     def handle_chat_message(self, message):
-        self.process(message, speak=False)
+        try:
+            self.process(message, speak=False)
+        except Exception as error:
+            if self.hud:
+                self.hud.add_message("Jerry", f"Sorry, something went wrong: {error}")
+                self.hud.set_status("●  ERROR", "#ff8b8b")
 
     def run_voice(self):
-        print('Jerry is listening for the wake word "Jerry"...')
         while True:
             try:
                 text = self.listener.listen()
@@ -86,10 +89,8 @@ class Jerry:
                     self.hud.add_message("You", command)
                 self.process(command, speak=True)
             except KeyboardInterrupt:
-                print("\nJerry shutting down...")
                 break
             except Exception as error:
-                print(f"Jerry error: {error}")
                 if self.hud:
                     self.hud.add_message("Jerry", f"Sorry, something went wrong: {error}")
-                    self.hud.set_status("●  ERROR — CHECK CONSOLE", "#ff8b8b")
+                    self.hud.set_status("●  ERROR", "#ff8b8b")
