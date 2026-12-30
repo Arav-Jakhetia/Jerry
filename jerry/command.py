@@ -98,7 +98,7 @@ class CommandHandler:
         directory = os.path.expandvars(os.path.expanduser(directory.strip()))
 
         # The command accepts a filename, not a second path.
-        if not file_name or file_name in (".", "..") or "/" in file_name or "\\\\" in file_name:
+        if not file_name or file_name in (".", "..") or "/" in file_name or "\\" in file_name:
             return "Please say a file name, then the directory where I should create it."
 
         directory_path = os.path.abspath(directory)
